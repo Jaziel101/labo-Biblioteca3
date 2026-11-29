@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Listado de Libros{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-journal-bookmark"></i> Catálogo de Libros</h4>
+        <button class="btn btn-primary" onclick="listarLibros()"><i class="bi bi-arrow-clockwise"></i> Actualizar Lista</button>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 text-center align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaLibros">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

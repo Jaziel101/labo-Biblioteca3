@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Préstamos{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Formulario de Préstamo -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow border-0">
+            <div class="card-body p-4">
+                <h4 class="text-primary mb-4 fw-bold">Nuevo Préstamo</h4>
+                <form id="formPrestamo">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted">Libro disponible:</label>
+                        <select id="libro" class="form-select" required>
+                            <option value="">Cargando libros...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted">Nombre del estudiante:</label>
+                        <input id="estudiante" type="text" class="form-control" maxlength="100" required placeholder="Ej. María Quispe">
+                    </div>
+                    <button id="btnRegistrar" type="submit" class="btn btn-primary w-100 shadow-sm mt-2">Registrar Préstamo</button>
+                </form>
+                <p id="mensaje" class="text-center mt-3 fw-bold"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Préstamos -->
+    <div class="col-md-8">
+        <div class="card shadow border-0">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0 text-primary fw-bold"><i class="bi bi-clock-history"></i> Préstamos Pendientes</h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 text-center align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Libro</th>
+                                <th>Estudiante</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaPrestamos">
+                            <!-- El JS llena esto -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

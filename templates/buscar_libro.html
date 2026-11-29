@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar Libro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow border-0">
+            <div class="card-body p-4">
+                <h3 class="text-center mb-4 text-primary fw-bold">Buscar Libro por ID</h3>
+                
+                <div class="input-group mb-4 shadow-sm">
+                    <span class="input-group-text bg-primary text-white"><i class="bi bi-search"></i></span>
+                    <input type="number" id="idBuscar" class="form-control" placeholder="Ingrese ID del libro" min="1">
+                    <button onclick="buscarLibro()" class="btn btn-primary">Buscar</button>
+                </div>
+
+                <div class="mt-3">
+                    <h5 class="text-muted border-bottom pb-2">Resultado de la búsqueda:</h5>
+                    <div id="resultadoBusqueda" class="p-3 bg-light rounded text-break font-monospace text-primary"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

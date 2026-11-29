@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Biblioteca{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Estilos para los botones que crea tu JS dinámicamente -->
+    <style>
+        td button, td a {
+            background-color: transparent;
+            color: #2563eb;
+            border: 1px solid #2563eb;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        td button:hover, td a:hover {
+            background-color: #2563eb;
+            color: white;
+        }
+        td button:active, td a:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Barra de Navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm" id="mainNav" style="display: none;">
+        <div class="container">
+            <a class="navbar-brand" href="/libros"><i class="bi bi-book"></i> Mi Biblioteca</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="/libros">Ver Libros</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/registrar-libro">Registrar Libro</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/prestamos">Préstamos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/buscar-libro">Buscar Libro</a></li>
+                    <li class="nav-item ms-3">
+                        <button class="btn btn-outline-light btn-sm" onclick="cerrarSesion()">
+                            <i class="bi bi-box-arrow-right"></i> Salir
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5 mb-5">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <!-- SCRIPT INTERCEPTOR -->
+    <script>
+        const originalFetch = window.fetch;
+        window.fetch = function(url, options = {}) {
+            let token = localStorage.getItem('jwt_token');
+            if (url.includes('/api/') && !token && url !== '/login') {
+                window.location.href = "/login";
+                return Promise.reject("No hay token");
+            }
+            if (token && url !== '/login') {
+                options.headers = {
+                    ...options.headers,
+                    'Authorization': `Bearer ${token}`
+                };
+            }
+            return originalFetch(url, options).then(response => {
+                if (response.status === 401 || response.status === 422) {
+                    localStorage.removeItem('jwt_token');
+                    window.location.href = "/login";
+                }
+                return response;
+            });
+        };
+
+        function hacerLogin() {
+            let username = document.getElementById("username").value;
+            let password = document.getElementById("password").value;
+            let error = document.getElementById("loginError");
+            if (!username || !password) {
+                error.textContent = "Complete todos los campos";
+                return;
+            }
+            originalFetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.access_token) {
+                    localStorage.setItem('jwt_token', data.access_token);
+                    window.location.href = "/libros"; 
+                } else {
+                    error.textContent = data.error || "Error al iniciar sesión";
+                }
+            })
+            .catch(() => error.textContent = "Error de conexión");
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('jwt_token');
+            window.location.href = "/login";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            let token = localStorage.getItem('jwt_token');
+            let nav = document.getElementById("mainNav");
+
+            if (window.location.pathname === "/login") {
+                if (token) window.location.href = "/libros"; 
+                return;
+            }
+            if (!token) {
+                window.location.href = "/login";
+                return;
+            }
+            if (nav) nav.style.display = "flex";
+
+            if (document.getElementById("tablaLibros")) listarLibros();
+            if (document.getElementById("tablaPrestamos")) {
+                cargarLibros();
+                cargarPrestamos();
+                let form = document.getElementById("formPrestamo");
+                if (form) form.addEventListener("submit", (e) => { e.preventDefault(); registrarPrestamo(); });
+            }
+            if (document.getElementById("editarId")) cargarLibroEditar();
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/biblioteca.js"></script>
+</body>
+</html>

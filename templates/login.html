@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar Sesión{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow border-0">
+            <div class="card-body p-5 text-center">
+                <i class="bi bi-shield-lock text-primary" style="font-size: 3rem;"></i>
+                <h3 class="mb-4 mt-3 text-primary fw-bold">Iniciar Sesión</h3>
+                
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold text-muted">Usuario:</label>
+                    <input type="text" id="username" class="form-control form-control-lg" placeholder="Ej. admin">
+                </div>
+                <div class="mb-3 text-start">
+                    <label class="form-label fw-bold text-muted">Contraseña:</label>
+                    <input type="password" id="password" class="form-control form-control-lg" placeholder="********">
+                </div>
+                
+                <button onclick="hacerLogin()" class="btn btn-primary btn-lg w-100 mt-4 shadow-sm">Ingresar al Sistema</button>
+                <p id="loginError" class="text-danger mt-3 fw-bold"></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
